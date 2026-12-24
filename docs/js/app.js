@@ -415,6 +415,45 @@
       tp: allDrugs.filter((d) => matchesRole(d, 'tp')).length,
       tps: allDrugs.filter((d) => matchesRole(d, 'tps')).length
     };
+    const hasSearch = state.searchQuery.trim().length > 0;
+
+    mainEl.innerHTML = `
+      <section class="control-panel" aria-label="搜尋與身份篩選">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="搜尋藥名、症狀（如 胸痛、抽搐、喘鳴）"
+                 value="${esc(state.searchQuery)}" aria-label="搜尋藥物或症狀">
+          <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="清除搜尋" ${hasSearch ? '' : 'hidden'}>✕</button>
+        </div>
+
+        <div class="role-filter-row" role="group" aria-label="依救護員層級篩選">
+          ${[
+            { id: 'all', label: '全部' },
+            { id: 't2', label: 'T2' },
+            { id: 'tp', label: 'TP' },
+            { id: 'tps', label: 'TPS' }
+          ].map((r) => `
+            <button class="role-chip ${state.roleFilter === r.id ? 'is-active' : ''}" type="button" data-role="${r.id}" aria-pressed="${state.roleFilter === r.id}">
+              <span>${r.label}</span>
+              <span class="chip-count">(${counts[r.id]})</span>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+      <div id="homeResults"></div>
+    `;
+
+    bindHomeControlListeners();
+    renderHomeResults();
+  }
+
+  function renderHomeResults() {
+    const resultsEl = document.getElementById('homeResults');
+    if (!resultsEl) return;
 
     const hasSearch = state.searchQuery.trim().length > 0;
     const roleBanner = state.roleFilter === 't2'
@@ -512,68 +551,56 @@
       }
     }
 
-    mainEl.innerHTML = `
-      <section class="control-panel" aria-label="搜尋與身份篩選">
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false"
-                 placeholder="搜尋藥名、症狀（如 胸痛、抽搐、喘鳴）"
-                 value="${esc(state.searchQuery)}" aria-label="搜尋藥物或症狀">
-          <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="清除搜尋" ${hasSearch ? '' : 'hidden'}>✕</button>
-        </div>
-
-        <div class="role-filter-row" role="group" aria-label="依救護員層級篩選">
-          ${[
-            { id: 'all', label: '全部' },
-            { id: 't2', label: 'T2' },
-            { id: 'tp', label: 'TP' },
-            { id: 'tps', label: 'TPS' }
-          ].map((r) => `
-            <button class="role-chip ${state.roleFilter === r.id ? 'is-active' : ''}" type="button" data-role="${r.id}" aria-pressed="${state.roleFilter === r.id}">
-              <span>${r.label}</span>
-              <span class="chip-count">(${counts[r.id]})</span>
-            </button>
-          `).join('')}
-        </div>
-      </section>
-      ${roleBanner}
-      ${bodyHTML}
-    `;
-
-    bindHomeListeners();
+    resultsEl.innerHTML = `${roleBanner}${bodyHTML}`;
+    bindHomeResultListeners(resultsEl);
   }
 
-  function bindHomeListeners() {
+  function bindHomeControlListeners() {
     const searchInput = document.getElementById('searchInput');
     const searchClearBtn = document.getElementById('searchClearBtn');
+    let isComposing = false;
+
+    const syncClearBtn = (val) => {
+      if (searchClearBtn) {
+        searchClearBtn.hidden = String(val ?? '').trim().length === 0;
+      }
+    };
+
+    const commitSearch = (val) => {
+      syncClearBtn(val);
+      if (state.searchQuery === val) return;
+      state.searchQuery = val;
+      renderHomeResults();
+    };
 
     if (searchInput) {
+      searchInput.addEventListener('compositionstart', () => {
+        isComposing = true;
+      });
+
+      searchInput.addEventListener('compositionend', (e) => {
+        isComposing = false;
+        commitSearch(e.target.value);
+      });
+
       searchInput.addEventListener('input', (e) => {
         const val = e.target.value;
-        const pos = e.target.selectionStart;
-        state.searchQuery = val;
-        renderHomeView();
-        const nextInput = document.getElementById('searchInput');
-        if (nextInput) {
-          nextInput.focus();
-          try {
-            nextInput.setSelectionRange(pos, pos);
-          } catch {
-            // ignore
-          }
-        }
+        syncClearBtn(val);
+        if (e.isComposing || isComposing) return;
+        commitSearch(val);
       });
     }
 
     if (searchClearBtn) {
       searchClearBtn.addEventListener('click', () => {
+        isComposing = false;
         state.searchQuery = '';
-        renderHomeView();
-        const nextInput = document.getElementById('searchInput');
-        if (nextInput) nextInput.focus();
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        syncClearBtn('');
+        renderHomeResults();
       });
     }
 
@@ -581,32 +608,39 @@
       btn.addEventListener('click', () => {
         state.roleFilter = btn.dataset.role;
         saveStorage(STORAGE_KEYS.ROLE, state.roleFilter);
-        renderHomeView();
+        mainEl.querySelectorAll('[data-role]').forEach((b) => {
+          const active = b.dataset.role === state.roleFilter;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        renderHomeResults();
       });
     });
+  }
 
-    mainEl.querySelectorAll('[data-entry]').forEach((btn) => {
+  function bindHomeResultListeners(resultsEl) {
+    resultsEl.querySelectorAll('[data-entry]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.entryMode = btn.dataset.entry;
         saveStorage(STORAGE_KEYS.ENTRY, state.entryMode);
-        renderHomeView();
+        renderHomeResults();
       });
     });
 
-    mainEl.querySelectorAll('[data-select-cat]').forEach((btn) => {
+    resultsEl.querySelectorAll('[data-select-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeCategory = btn.dataset.selectCat;
-        renderHomeView();
+        renderHomeResults();
       });
     });
 
-    mainEl.querySelectorAll('[data-open-complaint]').forEach((btn) => {
+    resultsEl.querySelectorAll('[data-open-complaint]').forEach((btn) => {
       btn.addEventListener('click', () => {
         navigate({ name: 'complaint', id: btn.dataset.openComplaint }, { recordReturn: true });
       });
     });
 
-    mainEl.querySelectorAll('[data-open-drug]').forEach((btn) => {
+    resultsEl.querySelectorAll('[data-open-drug]').forEach((btn) => {
       btn.addEventListener('click', () => {
         navigate({ name: 'drug', id: btn.dataset.openDrug }, { recordReturn: true });
       });
