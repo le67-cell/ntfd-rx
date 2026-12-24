@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  const APP_VERSION = 'v1.0.3';
+  // Bopomofo letters & tone marks (avoid interrupting active Zhuyin input on iOS Safari)
+  const BOPOMOFO_RE = /[\u3105-\u312F\u31A0-\u31BF\u02D9\u02CA\u02C7\u02CB]/;
+
   const STORAGE_KEYS = {
     THEME: 'ntfd_emt_theme',
     FAST_MODE: 'ntfd_emt_fast_mode',
@@ -190,18 +194,20 @@
   function updateOfflineStatus() {
     offlineDot.classList.remove('is-ready', 'is-offline');
     if (location.protocol === 'file:') {
-      offlineStatusText.textContent = '本機預覽・HTTPS 啟用離線';
+      offlineStatusText.textContent = `${APP_VERSION}・本機預覽`;
       return;
     }
     const isOnline = navigator.onLine;
     if (!isOnline) {
       offlineDot.classList.add('is-offline');
-      offlineStatusText.textContent = state.swReady ? '離線運行中（已快取）' : '目前離線';
+      offlineStatusText.textContent = state.swReady
+        ? `${APP_VERSION}・離線運行中`
+        : `${APP_VERSION}・目前離線`;
     } else if (state.swReady) {
       offlineDot.classList.add('is-ready');
-      offlineStatusText.textContent = '離線就緒・可斷網查閱';
+      offlineStatusText.textContent = `${APP_VERSION}・離線就緒`;
     } else {
-      offlineStatusText.textContent = '線上模式';
+      offlineStatusText.textContent = `${APP_VERSION}・線上模式`;
     }
   }
 
@@ -424,7 +430,7 @@
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false"
+          <input id="searchInput" class="search-input" type="text" inputmode="search" enterkeyhint="search" autocapitalize="none"
                  placeholder="搜尋藥名、症狀（如 胸痛、抽搐、喘鳴）"
                  value="${esc(state.searchQuery)}" aria-label="搜尋藥物或症狀">
           <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="清除搜尋" ${hasSearch ? '' : 'hidden'}>✕</button>
@@ -559,6 +565,7 @@
     const searchInput = document.getElementById('searchInput');
     const searchClearBtn = document.getElementById('searchClearBtn');
     let isComposing = false;
+    let debounceTimer = null;
 
     const syncClearBtn = (val) => {
       if (searchClearBtn) {
@@ -567,6 +574,7 @@
     };
 
     const commitSearch = (val) => {
+      clearTimeout(debounceTimer);
       syncClearBtn(val);
       if (state.searchQuery === val) return;
       state.searchQuery = val;
@@ -576,24 +584,49 @@
     if (searchInput) {
       searchInput.addEventListener('compositionstart', () => {
         isComposing = true;
+        clearTimeout(debounceTimer);
       });
 
       searchInput.addEventListener('compositionend', (e) => {
         isComposing = false;
-        commitSearch(e.target.value);
+        const val = e.target.value;
+        // Wait if trailing Bopomofo remains uncommitted on iOS Zhuyin keyboard
+        if (BOPOMOFO_RE.test(val)) return;
+        commitSearch(val);
       });
 
       searchInput.addEventListener('input', (e) => {
         const val = e.target.value;
-        syncClearBtn(val);
-        if (e.isComposing || isComposing) return;
-        commitSearch(val);
+        // Never mutate DOM while user is actively composing Chinese/Zhuyin
+        if (e.isComposing || isComposing || BOPOMOFO_RE.test(val)) {
+          clearTimeout(debounceTimer);
+          return;
+        }
+        clearTimeout(debounceTimer);
+        if (val.trim() === '') {
+          commitSearch('');
+          return;
+        }
+        debounceTimer = setTimeout(() => {
+          if (!isComposing && !BOPOMOFO_RE.test(searchInput.value)) {
+            commitSearch(searchInput.value);
+          }
+        }, 140);
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing && !isComposing) {
+          e.preventDefault();
+          commitSearch(searchInput.value);
+          searchInput.blur();
+        }
       });
     }
 
     if (searchClearBtn) {
       searchClearBtn.addEventListener('click', () => {
         isComposing = false;
+        clearTimeout(debounceTimer);
         state.searchQuery = '';
         if (searchInput) {
           searchInput.value = '';
@@ -1445,8 +1478,18 @@
       updateOfflineStatus();
       return;
     }
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded) {
+        reloaded = true;
+        window.location.reload();
+      }
+    });
+
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
       .then((reg) => {
+        reg.update().catch(() => {});
         if (reg.active) {
           state.swReady = true;
           updateOfflineStatus();
