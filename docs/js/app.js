@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v1.0.3';
+  const APP_VERSION = 'v1.0.4';
   // Bopomofo letters & tone marks (avoid interrupting active Zhuyin input on iOS Safari)
   const BOPOMOFO_RE = /[\u3105-\u312F\u31A0-\u31BF\u02D9\u02CA\u02C7\u02CB]/;
 
@@ -404,6 +404,7 @@
             <span class="badge badge-route" data-route="${esc(drug.routeTag)}">${esc(routeText)}</span>
             <span class="badge badge-cat" data-cat="${esc(drug.category)}">${esc(cat ? cat.label : '')}</span>
             ${renderRoleBadges(drug.roles)}
+            ${drug.halfDoseAlert ? `<span class="badge badge-halfdose">⚠️ ${esc(drug.halfDoseAlert)}</span>` : ''}
             ${drug.mdRequired ? '<span class="badge badge-md">需 MD 醫導</span>' : ''}
             ${drug.daiOnly ? '<span class="badge badge-dai">DAI 僅 TPS</span>' : ''}
             ${logs.length > 0 ? `<span class="badge badge-logged">已給 ${logs.length} 次</span>` : ''}
@@ -991,17 +992,11 @@
         </section>
 
         <section class="section-card">
-          <div class="section-head"><span>1. 評估使用時機</span></div>
-          <ul class="section-list">
-            ${drug.assessment.map((line) => `<li>${highlightClinical(line)}</li>`).join('')}
-          </ul>
-        </section>
-
-        <section class="section-card">
           <div class="section-head is-admin">
-            <span>2. 用藥方式</span>
+            <span>3. 用藥方式</span>
             <span class="badge badge-route" data-route="${esc(drug.routeTag)}">${esc(routeText)}</span>
           </div>
+          ${drug.halfDoseAlert ? `<div class="halfdose-callout" role="note">⚠️ 劑量防呆提醒：${esc(drug.halfDoseAlert)}（規格 ${esc(drug.spec)}，抽藥前請核對刻度）</div>` : ''}
           <ul class="section-list">
             ${drug.administration.map((line) => `<li>${highlightClinical(line)}</li>`).join('')}
           </ul>
@@ -1011,7 +1006,7 @@
         ${renderDrugLogWidget(drug)}
 
         <section class="section-card">
-          <div class="section-head"><span>3. 注意事項</span></div>
+          <div class="section-head"><span>4. 注意事項</span></div>
           <ul class="section-list">
             ${drug.precautions.map((line) => `<li>${highlightClinical(line)}</li>`).join('')}
           </ul>
@@ -1020,7 +1015,7 @@
     ` : `
       <div class="gate-box">
         <button id="confirmContraBtn" class="gate-confirm-btn" type="button">
-          ✓ 已確認外觀且無上述禁忌症 → 展開給藥方式
+          ✓ 已確認符合適應症、外觀與無禁忌症 → 展開給藥方式
         </button>
         <p class="gate-helper">若需一頁直接展開所有內容，可點選右上角切換為「快速模式」。</p>
       </div>
@@ -1055,6 +1050,7 @@
         <div class="badge-row" style="margin-top:10px;">
           <span class="badge badge-cat" data-cat="${esc(drug.category)}">${esc(cat ? cat.label : '')}</span>
           ${renderRoleBadges(drug.roles)}
+          ${drug.halfDoseAlert ? `<span class="badge badge-halfdose">⚠️ ${esc(drug.halfDoseAlert)}</span>` : ''}
           ${drug.mdRequired ? '<span class="badge badge-md">⚠️ 需 MD 線上醫導</span>' : ''}
           ${drug.daiOnly ? '<span class="badge badge-dai">僅限受過 DAI 訓練 TPS</span>' : ''}
         </div>
@@ -1063,6 +1059,16 @@
           <span>藥品規格</span>
           <span class="detail-spec-val">${esc(drug.spec)}</span>
         </div>
+      </section>
+
+      <section class="section-card is-indication" aria-label="評估使用時機（適應症）">
+        <div class="section-head is-indication-head">
+          <span>1. 評估使用時機（適應症）</span>
+          <span style="font-size:12px;opacity:0.85;">先確認符合條件</span>
+        </div>
+        <ul class="section-list">
+          ${drug.assessment.map((line) => `<li>${highlightClinical(line)}</li>`).join('')}
+        </ul>
       </section>
 
       <section class="photo-card" aria-label="藥物實物外觀">
@@ -1079,7 +1085,7 @@
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
             </svg>
-            禁忌症
+            2. 禁忌症
           </span>
           <span class="contra-head-sub">遇此情況不得給藥</span>
         </div>
