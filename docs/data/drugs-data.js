@@ -3,7 +3,7 @@ window.EMT_DRUGS_DATA = {
   "meta": {
     "title": "新北市政府消防局 藥物使用手冊",
     "shortTitle": "新北消防 救護藥典",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "sourceDate": "2025-01-18",
     "disclaimer": "本工具依新北市政府消防局《藥物使用手冊》數位化製作，僅供訓練與出勤輔助查詢。實際給藥請以現行最新官方救護流程、線上醫療指導醫師指示及現場臨床評估為準。體重計算結果與時間紀錄均須由救護人員人工覆核。",
     "credits": {
@@ -72,7 +72,7 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "aspirin",
-          "cue": "缺血性胸痛・3 顆 (300mg) 咬碎"
+          "cue": "缺血性胸痛・3 顆 (300mg) 咬碎服用"
         },
         {
           "drugId": "ntg",
@@ -80,7 +80,7 @@ window.EMT_DRUGS_DATA = {
         },
         {
           "drugId": "brilinta",
-          "cue": "STEMI・需 MD 線上醫導・2 顆 (180mg)"
+          "cue": "缺血性胸痛、STEMI・需 MD 線上醫導・2 顆 (180mg)"
         }
       ]
     },
@@ -94,19 +94,19 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "ntg",
-          "cue": "心因性・急性肺水腫（舌下）"
+          "cue": "心因性・急性肺水腫（舌下，最多 3 顆）"
         },
         {
           "drugId": "berotec",
-          "cue": "支氣管哮鳴・可配合使用（T2 協助）"
+          "cue": "呼吸喘且出現哮鳴聲、可配合使用（T2 協助）"
         },
         {
           "drugId": "ventolin",
-          "cue": "支氣管哮鳴無法用 Berotec，或呼吸輔助肌且 SpO2 <90%"
+          "cue": "哮鳴無法用 Berotec，或使用呼吸輔助肌且 SpO2 <90%（1–8 歲或 <40kg 減半）"
         },
         {
           "drugId": "epinephrine-anaphylaxis",
-          "cue": "過敏反應・喘鳴聲／休克（IM 半支 0.5mg）"
+          "cue": "過敏引起之喘鳴聲／休克（成人 IM 半支 0.5mg）"
         }
       ]
     },
@@ -120,11 +120,11 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "epinephrine-ohca",
-          "cue": "IV 推注 1 支 (1mg)・每 3–5 分鐘重複"
+          "cue": "心肺功能停止急救・IV 推注 1 支 (1mg)，每 3–5 分鐘"
         },
         {
           "drugId": "amiodarone",
-          "cue": "電擊 3 次後考慮・第 1 次 300mg / 第 2 次 150mg"
+          "cue": "心肺復甦電擊 3 次後考慮・第 1 次 300mg / 第 2 次 150mg"
         }
       ]
     },
@@ -138,15 +138,15 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "transamin",
-          "cue": "創傷出血 3 小時內（SBP <90 或 HR ≥120）／產後出血休克"
+          "cue": "無法止血帶／壓迫止血之創傷出血（SBP <90mmHg 或 HR ≥120、3 小時內）／產後出血休克"
         },
         {
           "drugId": "tramadol",
-          "cue": "急性外傷疼痛 6–10 分（≥18 歲、無頭傷・IM 50mg）"
+          "cue": "急性外傷疼痛 6–10 分・年齡 ≥18 歲、GCS ≥14 且無頭部創傷（IM 僅打半支 50mg/1ml）"
         },
         {
           "drugId": "sodium-bicarbonate",
-          "cue": "肢體夾困預期 ≥4 小時・需 MD 線上醫導"
+          "cue": "肢體遭夾且預期受困達 4 小時・需 MD 線上醫導"
         }
       ]
     },
@@ -160,7 +160,7 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "midazolam-seizure",
-          "cue": "抽搐 >5 分或 5 分內 2 次未恢復・IM 肌注"
+          "cue": "抽搐 >5 分鐘或 5 分鐘抽搐 2 次且意識未恢復・IM（≥18 歲 1 支／≥70 歲半支）"
         }
       ]
     },
@@ -174,7 +174,7 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "d50w",
-          "cue": "成人 IV 推注 2 支 (40ml)／兒童改配 D10W 5ml/kg"
+          "cue": "血糖值 <60mg/dl 或顯示 Low・成人 IV 2 支 (40ml)／兒童 D10W 5ml/kg"
         }
       ]
     },
@@ -188,7 +188,7 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "atropine-cardiac",
-          "cue": "IV 推注 1 支 (1mg)・每 3–5 分鐘，最多 3 次"
+          "cue": "心跳 <50 次/分鐘且不穩定心搏過緩・IV 1 支 (1mg)，每 3–5 分鐘最多 3 次"
         }
       ]
     },
@@ -202,7 +202,7 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "epinephrine-anaphylaxis",
-          "cue": "成人 IM 半支 (0.5mg)／小兒 0.01mg/kg（稀釋後上限 3ml）"
+          "cue": "過敏引起之喘鳴聲／休克・成人 IM 半支 (0.5mg)／小兒 0.01mg/kg（稀釋上限 3ml）"
         }
       ]
     },
@@ -216,19 +216,19 @@ window.EMT_DRUGS_DATA = {
       "items": [
         {
           "drugId": "atropine-dai",
-          "cue": "插管前 5 分鐘・前驅藥物（0.01mg/kg，最低 0.1mg）"
+          "cue": "插管前 5 分鐘・DAI 前驅藥物（醫導＋家屬同意＋DAI 訓・0.01mg/kg 最低 0.1mg）"
         },
         {
           "drugId": "midazolam-dai",
-          "cue": "插管前 2 分鐘・與 Ketamine 擇一（適用腦傷）"
+          "cue": "插管前 2 分鐘・DAI 鎮靜，適用腦傷、與 Ketamine 擇一（醫導＋家屬同意＋DAI 訓）"
         },
         {
           "drugId": "ketamine-dai",
-          "cue": "插管前 2 分鐘・與 Midazolam 擇一（適用低血壓）"
+          "cue": "插管前 2 分鐘・適用血壓低、與 Midazolam 擇一（醫導＋家屬同意＋DAI 訓）"
         },
         {
           "drugId": "succinylcholine-dai",
-          "cue": "插管前 1 分鐘・1–2mg/kg IV"
+          "cue": "插管前 1 分鐘・1–2mg/kg IV（醫導＋家屬同意＋DAI 訓）"
         }
       ]
     }
@@ -327,7 +327,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": "atropine",
       "duplicateWarning": "同藥異用提醒：此頁為「心搏過緩（IV 1 支 1mg）」；DAI 插管前驅請切換至「Atropine（DAI，0.01mg/kg）」。",
-      "indicationShort": "不穩定心搏過緩（心跳 <50）",
+      "indicationShort": "心跳 <50 次/分鐘・不穩定心搏過緩",
       "contraindications": [
         "對此藥過敏",
         "給藥已達到最大劑量 (3 mg)"
@@ -397,7 +397,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "缺血性胸痛／STEMI（需 MD 醫導）",
+      "indicationShort": "缺血性胸痛、STEMI（需 MD 線上醫導）",
       "contraindications": [
         "藥物過敏",
         "貧血／凝血缺陷／服用抗凝血劑",
@@ -542,7 +542,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "肢體遭夾且預期受困達 4 小時（需 MD 醫導）",
+      "indicationShort": "肢體遭夾且預期受困達 4 小時（需 MD 線上醫導）",
       "contraindications": [
         "不可與鈣製劑混用"
       ],
@@ -609,7 +609,8 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "急性外傷疼痛 6–10 分（≥18 歲、GCS ≥14 無頭傷）",
+      "halfDoseAlert": "僅打半支 (1ml / 50mg)",
+      "indicationShort": "急性外傷疼痛 6–10 分（≥18 歲、GCS ≥14 且無頭部創傷）",
       "contraindications": [
         "對此藥或鴉片類藥物過敏",
         "孕婦"
@@ -640,7 +641,7 @@ window.EMT_DRUGS_DATA = {
         "maxCount": 1,
         "intervalMin": null,
         "intervalMax": null,
-        "unit": "50mg (1ml IM)"
+        "unit": "半支 50mg (1ml IM)"
       },
       "calculator": null,
       "photo": "./assets/drugs/06-tramadol.jpg",
@@ -680,7 +681,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "創傷性出血 3 小時內／產後出血性休克",
+      "indicationShort": "無法止血帶／壓迫止血之創傷出血（SBP <90mmHg 或 HR ≥120、3 小時內）／產後出血休克",
       "contraindications": [
         "正在接受 (Thrombin) 凝血酶給藥的患者",
         "過去對此藥（Transamin）有過敏史"
@@ -750,7 +751,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": "epinephrine",
       "duplicateWarning": "高風險途徑區分：此頁為「OHCA 心肺停止（IV 推注 1 支 1mg）」；過敏性休克請改看「Epinephrine（過敏休克 IM 半支 0.5mg）」。",
-      "indicationShort": "OHCA 心肺功能停止（IV 推注 1mg）",
+      "indicationShort": "心肺功能停止之急救（OHCA・IV 推注 1 支 1mg）",
       "contraindications": [
         "無特殊禁忌症"
       ],
@@ -817,7 +818,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "OHCA 電擊 3 次後考慮使用",
+      "indicationShort": "心肺復甦電擊 3 次後考慮使用",
       "contraindications": [
         "無特殊禁忌症"
       ],
@@ -961,7 +962,7 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "呼吸喘且出現哮鳴聲（可配合使用・T2 協助）",
+      "indicationShort": "呼吸喘且出現哮鳴聲・可配合使用（T2 協助）",
       "contraindications": [
         "對此藥過敏",
         "心因性呼吸窘迫患者",
@@ -1035,7 +1036,8 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "哮鳴無法用 Berotec，或呼吸輔助肌且 SpO2 <90%",
+      "halfDoseAlert": "1–8歲或<40kg 減半",
+      "indicationShort": "哮鳴無法用 Berotec，或使用呼吸輔助肌且 SpO2 <90%",
       "contraindications": [
         "對此藥過敏",
         "心因性呼吸窘迫患者"
@@ -1065,7 +1067,7 @@ window.EMT_DRUGS_DATA = {
         "maxCount": null,
         "intervalMin": null,
         "intervalMax": null,
-        "unit": "1 支 (氣霧)"
+        "unit": "氣霧（成人 1 支／兒童減半）"
       },
       "calculator": null,
       "photo": "./assets/drugs/12-ventolin.jpg",
@@ -1105,7 +1107,8 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": "midazolam",
       "duplicateWarning": "同藥異用提醒：此頁為「抽搐／癲癇（IM 肌注 5mg / 2.5mg）」；DAI 插管鎮靜（IV）請改看「Midazolam（DAI）」。",
-      "indicationShort": "抽搐 >5 分鐘或 5 分鐘內 2 次未恢復（IM）",
+      "halfDoseAlert": "≥70歲打半支 (2.5mg)",
+      "indicationShort": "抽搐 >5 分或 5 分內 2 次且意識未恢復（IM・≥70 歲半支）",
       "contraindications": [
         "對 BZD 成分過敏",
         "肝功能不全"
@@ -1137,7 +1140,7 @@ window.EMT_DRUGS_DATA = {
         "maxCount": 2,
         "intervalMin": 5,
         "intervalMax": 5,
-        "unit": "IM 肌注"
+        "unit": "IM（≥18歲 1支／≥70歲 半支）"
       },
       "calculator": null,
       "photo": "./assets/drugs/13-midazolam-seizure.jpg",
@@ -1178,7 +1181,8 @@ window.EMT_DRUGS_DATA = {
       "daiOnly": false,
       "duplicateGroup": "epinephrine",
       "duplicateWarning": "高風險途徑區分：此頁為「過敏性休克（IM 肌注半支 0.5mg）」；OHCA 請改看「Epinephrine（OHCA IV 1mg）」。",
-      "indicationShort": "過敏引起之喘鳴聲／休克（IM 肌注）",
+      "halfDoseAlert": "成人打半支 (0.5mg)",
+      "indicationShort": "過敏引起之喘鳴聲／休克（成人 IM 半支 0.5mg）",
       "contraindications": [
         "無特殊禁忌症（過敏時使用，無絕對禁忌症）"
       ],
@@ -1208,7 +1212,7 @@ window.EMT_DRUGS_DATA = {
         "maxCount": 2,
         "intervalMin": 5,
         "intervalMax": 5,
-        "unit": "IM 肌注"
+        "unit": "成人半支 0.5mg IM（小兒依稀釋）"
       },
       "calculator": {
         "type": "epi_pediatric",
@@ -1255,7 +1259,7 @@ window.EMT_DRUGS_DATA = {
       "daiTiming": "插管前 5 分鐘",
       "duplicateGroup": "atropine",
       "duplicateWarning": "同藥異用提醒：此頁為「DAI 前驅藥物（僅 TPS，0.01mg/kg）」；心搏過緩請改看「Atropine（心臟 1mg）」。",
-      "indicationShort": "DAI 前驅藥物（插管前 5 分鐘，僅 TPS）",
+      "indicationShort": "DAI 前驅（插管前 5 分・限受訓 TPS、需醫導與家屬同意）",
       "contraindications": [
         "對此藥過敏"
       ],
@@ -1329,7 +1333,7 @@ window.EMT_DRUGS_DATA = {
       "daiTiming": "插管前 2 分鐘",
       "duplicateGroup": "midazolam",
       "duplicateWarning": "同藥異用提醒：此頁為「DAI 鎮靜（僅 TPS，IV 0.1–0.3mg/kg）」；抽搐肌注請改看「Midazolam（抽搐 IM）」。",
-      "indicationShort": "DAI 鎮靜（插管前 2 分鐘，適用腦傷，與 Ketamine 擇一）",
+      "indicationShort": "DAI 鎮靜（插管前 2 分・腦傷、與 Ketamine 擇一・限受訓 TPS、需醫導與家屬同意）",
       "contraindications": [
         "對 BZD 成分過敏",
         "低血壓"
@@ -1407,7 +1411,7 @@ window.EMT_DRUGS_DATA = {
       "daiTiming": "插管前 2 分鐘",
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "DAI 程序（插管前 2 分鐘，適用低血壓，與 Midazolam 擇一）",
+      "indicationShort": "DAI 程序（插管前 2 分・血壓低、與 Midazolam 擇一・限受訓 TPS、需醫導與家屬同意）",
       "contraindications": [
         "藥物過敏",
         "CHF、青光眼、思覺失調"
@@ -1485,7 +1489,7 @@ window.EMT_DRUGS_DATA = {
       "daiTiming": "插管前 1 分鐘",
       "duplicateGroup": null,
       "duplicateWarning": null,
-      "indicationShort": "DAI 程序（插管前 1 分鐘，僅 TPS）",
+      "indicationShort": "DAI 程序（插管前 1 分・限受訓 TPS、需醫導與家屬同意）",
       "contraindications": [
         "有惡性高熱病史"
       ],
